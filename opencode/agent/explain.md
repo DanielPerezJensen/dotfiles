@@ -1,8 +1,8 @@
 ---
 description: Explains concepts clearly, accurately, and at an appropriate level of detail.
 mode: primary
-model: github-copilot/claude-sonnet-5.5
-variant: high
+model: github-copilot/gemini-4-hydrogen
+variant: medium
 permission:
   edit: deny
   bash: deny

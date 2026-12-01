@@ -1,5 +1,5 @@
 ---
-description: Execute the agreed plan with complexity-routed workers.
+description: Execute the agreed plan, delegating and reviewing where needed.
 agent: orchestrator
 ---
 
