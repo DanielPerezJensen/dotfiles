@@ -43,16 +43,13 @@ accuracy, or the amount of checking you do.
   `~/projects/dotfiles/install.sh --apply` to link them into `~/.agents/skills/`.
   A skill created directly in `~/.agents/skills/` is not tracked.
   `~/.claude/skills/` is not a source of truth: keep skills out of it.
-- OpenCode commands in `~/.config/opencode/commands/` are thin launchers; put
-  workflow instructions in the skills.
 - To install, update, or remove skills or MCP servers, load the `apm-packages`
   skill. Run `apm` with `-g`: in `~`, `apm` without `-g` deploys into many tool
   folders.
 - Install other CLI tools and applications with Homebrew. Use another package
   manager only when Homebrew has no suitable package, and say so.
-- Save plan documents in `<repo-root>/.opencode/plans/*.md`, the only path the
-  OpenCode plan agent can write. Plans, and the contents of a gitignored
-  `plans/` directory, are non-shipped work: no linting and no unit tests.
+- Treat plans and the contents of a gitignored `plans/` directory as non-shipped
+  work: no linting and no unit tests.
 
 ## Git workflow
 
@@ -64,8 +61,7 @@ accuracy, or the amount of checking you do.
 - Ask me for the branch name before you create a worktree. Put the worktree in
   `.worktrees/<branch>`, with each `/` replaced by `-`. Example: branch
   `feature/add-logging` in `.worktrees/feature-add-logging`.
-- Move the session into a new worktree (`session_move`) before you edit files
-  there.
+- Switch to the new worktree before editing files there.
 - For feature work, use the `gh-stack` skill. Default to one commit per branch;
   use more when useful. Review a stack top-down and merge it bottom-up: merge a
   lower PR only when the PR that depends on it is ready to merge.
@@ -74,7 +70,7 @@ accuracy, or the amount of checking you do.
 - Use the fetched `@{upstream}` as the baseline. Without an upstream, use
   `origin/<default-branch>`. Compare local `HEAD` with the baseline:
   - Equal: continue.
-  - Behind only: `git merge --ff-only @{upstream}`.
+  - Behind only: run `git merge --ff-only` with the selected baseline as its argument.
   - Ahead only: keep the local commits.
   - Diverged: stop and ask whether to rebase or discard local commits. Resolve
     divergence destructively only with my explicit approval.

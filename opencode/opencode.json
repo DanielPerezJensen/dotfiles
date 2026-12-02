@@ -1,11 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "github-copilot/claude-sonnet-5.5",
-  "small_model": "github-copilot/claude-haiku-4.5",
+  "model": "github-copilot/gemini-4-neon",
+  "small_model": "github-copilot/claude-haiku-5.5",
   "default_agent": "build",
   "experimental": {
     "todo": true,
-    "subagent_depth": 1
+    "subagent_depth": 2
   },
   "instructions": [
     "~/.agents/AGENTS.md"
@@ -160,16 +160,16 @@
   ],
   "agent": {
     "build": {
-      "model": "github-copilot/claude-sonnet-5.5",
-      "variant": "high"
+      "model": "github-copilot/gemini-4-neon",
+      "variant": "medium"
     },
     "general": {
-      "model": "github-copilot/claude-sonnet-5.5",
-      "variant": "high"
+      "model": "github-copilot/gemini-4-neon",
+      "variant": "medium"
     },
     "explore": {
-      "model": "github-copilot/claude-sonnet-5.5",
-      "variant": "high",
+      "model": "github-copilot/gemini-4-hydrogen",
+      "variant": "low",
       "permission": {
         "edit": "deny"
       }

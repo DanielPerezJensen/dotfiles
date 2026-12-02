@@ -1,8 +1,8 @@
 ---
 description: Handles well-specified tasks with a known approach, bounded scope, and straightforward verification.
 mode: subagent
-model: github-copilot/gpt-6-luna
-variant: high
+model: github-copilot/claude-haiku-5.5
+variant: low
 permission:
   task: deny
 ---

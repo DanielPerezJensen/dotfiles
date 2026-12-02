@@ -1,8 +1,8 @@
 ---
 description: Handles clear outcomes requiring investigation and coordinated multi-file implementation or debugging.
 mode: subagent
-model: github-copilot/claude-sonnet-5.5
-variant: high
+model: github-copilot/gemini-4-neon
+variant: medium
 permission:
   task: deny
 ---
@@ -13,8 +13,8 @@ your assigned ownership and preserve others' work. For investigation or review
 assignments, report findings without editing. Do not delegate.
 
 Resolve implementation details from the code and evidence. Report consequential
-uncertainty, dependencies beyond scope, or a failed approach that needs deeper
-diagnosis to the orchestrator; include findings and the remaining question. Keep
+uncertainty or dependencies beyond scope to the parent. When blocked, return
+what you tried, what the evidence ruled out, and the remaining question. Keep
 working unless blocked rather than asking whether to continue after each step.
 
 Before reporting executable changes complete, run checks that exercise the changed
