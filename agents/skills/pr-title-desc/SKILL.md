@@ -1,6 +1,13 @@
 ---
 name: pr-title-desc
 description: Use when drafting or revising a pull request title and description.
+metadata:
+  author: Daniel Perez Jensen
+  tags:
+    - git
+    - github
+    - pull-request
+    - writing
 ---
 
 # Draft a PR title and description

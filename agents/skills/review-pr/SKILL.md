@@ -1,6 +1,12 @@
 ---
 name: review-pr
 description: Use when asked to review a GitHub pull request for correctness, security, or unnecessary complexity, including /review-pr.
+metadata:
+  author: Daniel Perez Jensen
+  tags:
+    - github
+    - code-review
+    - pull-request
 ---
 
 # Review a PR

@@ -85,6 +85,38 @@ Do not nest panels or expand sections inside narrow columns if they hold wide ta
 
 Use these shortcuts for fast entry. They apply while typing in the editor, not to pasted Markdown.
 
-## Pasting content
+## Pasting as rich HTML
 
-Pasted Markdown often does not convert in the editor. Paste plain text first. Then apply the elements above.
+Pasted Markdown often breaks tables and cell line breaks in Confluence. Paste clean semantic HTML instead; Confluence converts it into native headings, tables, clickable links, lists, and inline code, leaving only macros (panels, status lozenges, TOC, expand, layouts) to add in the editor.
+
+### HTML rules
+
+- Use semantic tags only: `<h2>`, `<h3>`, `<p>`, `<table>`, `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>`, `<a href="...">`, `<code>`, `<strong>`, `<ul>`, `<ol>`, `<li>`.
+- Omit `<style>` blocks and inline `style=` attributes so foreign styling does not bleed into Confluence.
+- Use `<p>` tags inside `<td>` for multi-line table cells instead of `<br>`.
+- Wrap URLs in `<a href="...">...</a>` so they paste as clickable links.
+- Include `<meta charset="utf-8">` in `<head>`.
+
+### Copy to macOS clipboard as `public.html`
+
+Write the HTML to a temporary file (use the session temp folder, for example `<tmp>/confluence-page.html`), then copy it to the pasteboard as native HTML:
+
+```bash
+osascript -l JavaScript -e '
+ObjC.import("AppKit");
+ObjC.import("Foundation");
+const path = "/path/to/confluence-page.html";
+const html = $.NSString.stringWithContentsOfFileEncodingError(path, $.NSUTF8StringEncoding, null);
+const pb = $.NSPasteboard.generalPasteboard;
+pb.clearContents;
+pb.setStringForType(html, $.NSPasteboardTypeHTML);
+'
+```
+
+Verify the pasteboard holds `public.html`. Always give the user the exact browser fallback command in a code block in your final reply:
+
+```bash
+open /path/to/confluence-page.html
+```
+
+Tell them that if their browser does not accept the clipboard HTML directly, they can run that `open` command, then press **Cmd+A**, **Cmd+C** in the browser tab, and **Cmd+V** in Confluence.

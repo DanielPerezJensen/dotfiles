@@ -1,6 +1,12 @@
 ---
 name: review-followup
 description: Use when checking whether findings from a saved PR review were raised, explained, and resolved, including /review-followup.
+metadata:
+  author: Daniel Perez Jensen
+  tags:
+    - github
+    - code-review
+    - pull-request
 ---
 
 # Follow up a saved review

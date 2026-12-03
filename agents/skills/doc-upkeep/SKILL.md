@@ -1,6 +1,12 @@
 ---
 name: doc-upkeep
-description: Use automatically when changes affect documented behavior, setup, configuration, APIs, architecture, flows, or developer and agent workflows; also use for explicit documentation updates or drift audits across projects.
+description: Use when changes affect documented behavior, setup, APIs, architecture, or workflows, or for explicit doc updates and drift audits.
+metadata:
+  author: Daniel Perez Jensen
+  tags:
+    - documentation
+    - maintenance
+    - audit
 ---
 
 # Documentation upkeep
@@ -20,7 +26,7 @@ directory layout, framework, diagram format or build tool.
 3. Present a short proposal: affected paths, what needs updating, and validation to
    run. Ask for approval before edits or generation commands that write files.
    If the user already explicitly approved those documentation changes, proceed
-   within that scope without asking again. Ask again if scope materially expands.
+   within that approved scope. Ask again if scope materially expands.
 
 | Change | Documentation to inspect |
 | --- | --- |

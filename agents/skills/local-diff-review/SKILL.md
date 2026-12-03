@@ -1,6 +1,14 @@
 ---
 name: local-diff-review
-description: Use at a review milestone, when a slice of implementation is done or the user should see the changes under discussion, when the user asks to review or see the diff, or before acting on review notes the user left in Hunk.
+description: Use when reviewing local diffs in Hunk at a milestone, when asked to show changes, or before acting on Hunk review notes.
+metadata:
+  author: Daniel Perez Jensen
+  tags:
+    - git
+    - diff
+    - review
+    - hunk
+    - rex
 ---
 
 # Local diff review
@@ -11,8 +19,8 @@ for every review iteration. The user closes it. This replaces the Hunk skill's
 step "If no session exists, ask the user to launch Hunk".
 
 Use the `rex` skill for Rex commands and JSON fields. In Rex, a tab is a
-window. Read the Hunk skill at
-`$(hunk skill path)` for `hunk session` commands.
+window. Run `hunk skill path`, then read the Hunk skill at the printed path for
+`hunk session` commands.
 
 ## Pick the diff
 

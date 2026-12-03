@@ -1,6 +1,12 @@
 ---
 name: review-check
 description: Use when assessing colleagues' comments on a GitHub PR, deciding whether to address or challenge feedback, or invoking /review-check.
+metadata:
+  author: Daniel Perez Jensen
+  tags:
+    - github
+    - code-review
+    - pull-request
 ---
 
 # Check received review feedback

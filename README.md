@@ -11,7 +11,7 @@ git diff here.
 ## Add a skill
 
 1. Create `agents/skills/<name>/SKILL.md`.
-2. Run `./install.sh --apply`. It links the folder to `~/.agents/skills/<name>`.
+2. Run `./install.sh --skills --apply`. It links each folder in `agents/skills/` to `~/.agents/skills/<name>` without touching other dotfiles or running Homebrew/APM.
 
 Skills from other people go in [`apm/apm.yml`](apm/apm.yml), not here.
 
@@ -50,6 +50,7 @@ On Linux and WSL:
 
 | Command | Effect |
 |---|---|
+| `./install.sh --skills [--apply \| --check]` | Preview, apply, or check only the `~/.agents/skills/*` symlinks (skips `links.txt`, Homebrew, and APM) |
 | `./install.sh --check` | Reports links that are missing, wrong, dangling, or replaced by a normal file, and lists skills in `~/.agents/skills` that the repo does not manage |
 | `./install.sh --restore <timestamp>` | Undoes one `--apply`, including the APM step. Restore the newest first. |
 

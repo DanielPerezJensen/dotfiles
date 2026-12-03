@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["defusedxml"]
+# ///
 """Estimate text fit and label collisions in a draw.io file.
 
 Complements drawio-skill's validate.py, which checks geometry but not text.
 Text widths use approximate Helvetica metrics with a 5 % safety margin, so
 results are estimates. Calibrate against a PNG export before you trust them.
 
-  python3 layout_qa.py diagram.drawio [--page N]
+  uv run layout_qa.py diagram.drawio [--page N]
 
 Findings (exit status 1 when any error is found):
   text-overflow        label wider or taller than its box
@@ -22,10 +26,12 @@ waypoints are auto-routed by draw.io, so their label boxes are marked "approx".
 """
 import argparse
 import html
+import math
 import re
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from defusedxml import ElementTree as ET
 
 sys.path.insert(0, str(Path.home() / ".agents/skills/drawio-skill/scripts"))
 from validate import abs_rect, edge_route, endpoint, rect, style_num  # noqa: E402
@@ -36,20 +42,31 @@ LINE = 1.2
 SAFETY = 1.05
 BOLD = 1.08
 TITLE_PAD = 12
+DEFAULT_BOX_FONT_SIZE = 12
+DEFAULT_EDGE_FONT_SIZE = 11
+LABEL_PAD_X = 4
+LABEL_PAD_Y = 2
+PREVIEW_CHARS = 40
+CHAR_W_NARROW = 0.28
+CHAR_W_JR = 0.36
+CHAR_W_WIDE = 0.86
+CHAR_W_UPPER = 0.68
+CHAR_W_DIGIT = 0.56
+CHAR_W_DEFAULT = 0.55
 
 
 def char_w(c):
     if c in "il.,:;'!|ft ":
-        return 0.28
+        return CHAR_W_NARROW
     if c in "jr":
-        return 0.36
+        return CHAR_W_JR
     if c in "mwMW@%":
-        return 0.86
+        return CHAR_W_WIDE
     if c.isupper():
-        return 0.68
+        return CHAR_W_UPPER
     if c.isdigit():
-        return 0.56
-    return 0.55
+        return CHAR_W_DIGIT
+    return CHAR_W_DEFAULT
 
 
 def text_width(text, size, bold):
@@ -87,7 +104,7 @@ def wrapped_lines(text, size, bold, avail):
 def fit_findings(cell, box, style):
     value = cell.get("value") or ""
     _, _, w, h = box
-    base = style_num(style, "fontSize") or 12
+    base = style_num(style, "fontSize") or DEFAULT_BOX_FONT_SIZE
     bold = "fontStyle=1" in style
     segs = html_segments(value, base, bold)
     if not segs:
@@ -107,12 +124,12 @@ def fit_findings(cell, box, style):
         if wrap:
             longest = max(text_width(word, size, b) for word in text.split(" "))
             if longest > avail_w:
-                findings.append(f"text-overflow: word in '{text[:40]}' wider than box")
+                findings.append(f"text-overflow: word in '{text[:PREVIEW_CHARS]}' wider than box")
             n = wrapped_lines(text, size, b, avail_w)
         else:
             n = 1
             if text_width(text, size, b) > avail_w:
-                findings.append(f"text-overflow: line '{text[:40]}' wider than box")
+                findings.append(f"text-overflow: line '{text[:PREVIEW_CHARS]}' wider than box")
         need_h += n * size * LINE
     if need_h + 2 * INSET_V > h:
         findings.append(f"text-overflow: needs ~{need_h + 2 * INSET_V:.0f}px height, box has {h:g}px")
@@ -143,12 +160,12 @@ def seg_hits_box(p, q, box, eps=0.0):
 
 
 def polyline_midpoint(points):
-    total = sum(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for a, b in zip(points, points[1:]))
+    total = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:]))
     if total == 0:
         return points[0]
     target, walked = total / 2, 0.0
     for a, b in zip(points, points[1:]):
-        seg = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+        seg = math.hypot(b[0] - a[0], b[1] - a[1])
         if walked + seg >= target and seg:
             f = (target - walked) / seg
             return (a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]))
@@ -168,12 +185,12 @@ def edge_offset(edge):
 
 def label_box(edge, by_id):
     value = edge.get("value") or ""
-    segs = html_segments(value, style_num(edge.get("style") or "", "fontSize") or 11, False)
+    base = style_num(edge.get("style") or "", "fontSize") or DEFAULT_EDGE_FONT_SIZE
+    segs = html_segments(value, base, False)
     if not segs:
         return None, None
-    base = style_num(edge.get("style") or "", "fontSize") or 11
-    lw = max(text_width(t, s, b) for t, s, b in segs) + 4
-    lh = sum(s * LINE for _, s, _ in segs) + 2
+    lw = max(text_width(t, s, b) for t, s, b in segs) + LABEL_PAD_X
+    lh = sum(s * LINE for _, s, _ in segs) + LABEL_PAD_Y
     route = edge_route(edge, by_id)
     approx = route is None
     if route is None:

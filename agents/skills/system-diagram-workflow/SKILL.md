@@ -1,7 +1,16 @@
 ---
 name: system-diagram-workflow
 description: Source-grounded architecture diagrams in draw.io. Use when drawing or revising C4 context, container, or component views of a system or codebase.
+metadata:
+  author: Daniel Perez Jensen
+  tags:
+    - diagrams
+    - drawio
+    - architecture
+    - c4
 ---
+
+# System diagram workflow
 
 Each page goes from **evidence** to an Archify check, then a sketch, then a draw.io build taken to **green**.
 
@@ -22,15 +31,15 @@ Each page goes from **evidence** to an Archify check, then a sketch, then a draw
 4. **Sketch.** For each draw.io page, write a text sketch: elements by position, frames, arrows with their labels, legend, and notes.
    Done when the user has approved the sketch for that page.
 
-5. **Build.** Load the `drawio-skill` skill and read its `references/xml-authoring.md`. Hand-place the approved sketch on a planned grid, styled per [DRAWIO-STYLE.md](DRAWIO-STYLE.md). Use automatic layout only above about 15 nodes. When the user already has a file, back it up, edit only the pages in scope, and keep the user's text.
+5. **Build.** Load the `drawio-skill` skill and read its `references/xml-authoring.md`. Hand-place the approved sketch on a planned grid, styled per [DRAWIO-STYLE.md](references/DRAWIO-STYLE.md). Use automatic layout only above about 15 nodes. When the user already has a file, back it up, edit only the pages in scope, and keep the user's text.
    Done when the page is green (step 6).
 
 6. **QA to green.** For each page:
    - `python3 ~/.agents/skills/drawio-skill/scripts/validate.py FILE --score`: 0 errors. Score 0, or each remaining crossing is approved by the user and drawn with `jumpStyle=arc`.
-   - `python3 ~/.agents/skills/system-diagram-workflow/scripts/layout_qa.py FILE --page N`: 0 errors, or each finding is checked in the PNG and dismissed with a reason.
-   - Export the page with `drawio -x -f png --page-index N --width 2000 -b 10`, read the PNG, and pass every item in [VISUAL-QA.md](VISUAL-QA.md).
+   - `uv run ~/.agents/skills/system-diagram-workflow/scripts/layout_qa.py FILE --page N`: 0 errors, or each finding is checked in the PNG and dismissed with a reason.
+   - Export the page with `drawio -x -f png --page-index N --width 2000 -b 10`, read the PNG, and pass every item in [VISUAL-QA.md](references/VISUAL-QA.md).
 
-   Fix findings with [LAYOUT-FIXES.md](LAYOUT-FIXES.md), then run all three checks again.
+   Fix findings with [LAYOUT-FIXES.md](references/LAYOUT-FIXES.md), then run all three checks again.
    Done when the page is green.
 
 7. **Text.** Load the `no-ai-slop` skill and apply it to every title, label, and note. Write without em dashes. Run step 6 again for every page you changed.

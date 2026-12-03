@@ -1,12 +1,14 @@
 #!/bin/bash
 # Links the files in this repo into $HOME.
 # Default: show the plan and change nothing. --apply: make the changes.
+# Add --skills to preview, apply, or check only ~/.agents/skills/* links.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 BACKUP_ROOT="$HOME/.dotfiles-backup"
 # APM writes here. A snapshot of these paths makes the APM step reversible.
 APM_PATHS=".apm .config/opencode/skills .config/opencode/commands"
+SKILLS_ONLY=0
 
 say() { printf '%s\n' "$*"; }
 die() {
@@ -17,7 +19,9 @@ die() {
 # links.txt lines: <path in repo> <path under $HOME>.
 # Each folder in agents/skills/ also gets a link, without a line in links.txt.
 entries() {
-  grep -vE '^[[:space:]]*(#|$)' "$REPO/links.txt"
+  if [ "$SKILLS_ONLY" = 0 ]; then
+    grep -vE '^[[:space:]]*(#|$)' "$REPO/links.txt"
+  fi
   local d
   for d in "$REPO"/agents/skills/*/; do
     d="${d%/}"
@@ -42,7 +46,9 @@ preflight() {
     *) die "macOS or Linux (including WSL) only" ;;
   esac
   [ "$(id -u)" != 0 ] || die "do not run as root"
-  command -v brew >/dev/null || die "install Homebrew first (https://brew.sh) and put brew on PATH"
+  if [ "$SKILLS_ONLY" = 0 ]; then
+    command -v brew >/dev/null || die "install Homebrew first (https://brew.sh) and put brew on PATH"
+  fi
   local src dst
   while read -r src dst; do
     [ -e "$REPO/$src" ] || die "links.txt: $src does not exist in the repo"
@@ -51,9 +57,11 @@ preflight() {
 }
 
 plan() {
-  say "Homebrew packages:"
-  HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --file="$REPO/Brewfile" --no-upgrade --verbose || true
-  say ""
+  if [ "$SKILLS_ONLY" = 0 ]; then
+    say "Homebrew packages:"
+    HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --file="$REPO/Brewfile" --no-upgrade --verbose || true
+    say ""
+  fi
   say "Links:"
   local src dst
   while read -r src dst; do
@@ -70,17 +78,24 @@ plan() {
     esac
   done < <(entries)
   say ""
-  say "Then: apm install -g (shows a dry run first and asks)."
-  say "Nothing changed. Run '$0 --apply' to make these changes."
+  if [ "$SKILLS_ONLY" = 0 ]; then
+    say "Then: apm install -g (shows a dry run first and asks)."
+    say "Nothing changed. Run '$0 --apply' to make these changes."
+  else
+    say "Nothing changed. Run '$0 --skills --apply' to make these changes."
+  fi
 }
 
 apply() {
-  brew bundle install --file="$REPO/Brewfile" --no-upgrade
+  if [ "$SKILLS_ONLY" = 0 ]; then
+    brew bundle install --file="$REPO/Brewfile" --no-upgrade
+  fi
 
   local stamp bak src dst s d answer
   stamp="$(date +%Y%m%d-%H%M%S)"
   bak="$BACKUP_ROOT/$stamp"
   mkdir -p "$bak"
+  : >"$bak/manifest"
 
   while read -r src dst; do
     s="$REPO/$src"
@@ -99,20 +114,24 @@ apply() {
     say "  linked ~/$dst"
   done < <(entries)
 
-  local p
-  for p in $APM_PATHS; do
-    if [ -e "$HOME/$p" ]; then
-      mkdir -p "$(dirname "$bak/apm-before/$p")"
-      cp -Rp "$HOME/$p" "$bak/apm-before/$p"
-    fi
-  done
-  echo "apm-snapshot" >>"$bak/manifest"
+  if [ "$SKILLS_ONLY" = 0 ]; then
+    local p
+    for p in $APM_PATHS; do
+      if [ -e "$HOME/$p" ]; then
+        mkdir -p "$(dirname "$bak/apm-before/$p")"
+        cp -Rp "$HOME/$p" "$bak/apm-before/$p"
+      fi
+    done
+    echo "apm-snapshot" >>"$bak/manifest"
+  fi
   say "Undo with: $0 --restore $stamp"
 
-  apm install -g --dry-run
-  printf 'Run apm install -g now? [y/N] '
-  read -r answer || answer=""
-  if [ "$answer" = y ]; then apm install -g; else say "Skipped. Run 'apm install -g' later."; fi
+  if [ "$SKILLS_ONLY" = 0 ]; then
+    apm install -g --dry-run
+    printf 'Run apm install -g now? [y/N] '
+    read -r answer || answer=""
+    if [ "$answer" = y ]; then apm install -g; else say "Skipped. Run 'apm install -g' later."; fi
+  fi
 }
 
 check() {
@@ -184,16 +203,34 @@ restore() {
   done < <(sed -n 's/^backup //p' "$bak/manifest")
 }
 
-case "${1:-}" in
-  "")
+ACTION="plan"
+RESTORE_STAMP=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --skills) SKILLS_ONLY=1 ;;
+    --apply) ACTION="apply" ;;
+    --check) ACTION="check" ;;
+    --restore)
+      ACTION="restore"
+      if [ $# -ge 2 ]; then
+        RESTORE_STAMP="$2"
+        shift
+      fi
+      ;;
+    *) die "usage: $0 [--skills] [--apply | --check] | --restore <timestamp>" ;;
+  esac
+  shift
+done
+
+case "$ACTION" in
+  plan)
     preflight
     plan
     ;;
-  --apply)
+  apply)
     preflight
     apply
     ;;
-  --check) check ;;
-  --restore) restore "${2:-}" ;;
-  *) die "usage: $0 [--apply | --check | --restore <timestamp>]" ;;
+  check) check ;;
+  restore) restore "$RESTORE_STAMP" ;;
 esac

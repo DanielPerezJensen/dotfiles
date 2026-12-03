@@ -1,6 +1,13 @@
 ---
 name: apm-packages
 description: Use when installing, updating, or removing agent skills or MCP servers, or when ~/.apm/apm.yml, ~/.apm/apm.lock.yaml, or the skills in ~/.config/opencode/skills/ look wrong.
+metadata:
+  author: Daniel Perez Jensen
+  tags:
+    - apm
+    - packages
+    - skills
+    - mcp
 ---
 
 # APM packages

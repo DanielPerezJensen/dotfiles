@@ -1,6 +1,12 @@
 ---
 name: confluence
-description: Plan and style Confluence pages with native elements (panels, status lozenges, expand, layouts, TOC) instead of raw Markdown. Reads page content the user provides and returns an edit plan with editor steps. Use when asked to "improve a Confluence page", "make this Confluence page look nice", "restructure a Confluence page", or "draft a Confluence page".
+description: Use when drafting, restructuring, styling, or preparing Confluence pages for rich HTML copy-paste with native elements (panels, lozenges, TOC).
+metadata:
+  author: Daniel Perez Jensen
+  tags:
+    - confluence
+    - documentation
+    - formatting
 ---
 
 # Confluence Skill
@@ -13,14 +19,27 @@ This skill does not connect to Confluence. It has no scripts, no API calls, and 
 2. Never call the Confluence or Atlassian API, MCP tools, or CLIs for this skill.
 3. Work only from content the user provides: pasted text, a Markdown file, an HTML export, or storage XML.
 4. Do not invent content. Keep the meaning of the page. Change structure and styling, not facts. Mark any gap as a question to the user.
-5. Do not output raw Markdown as the final page. Output an edit plan that uses native Confluence elements.
+5. Do not output raw Markdown as the final page. Output an edit plan that uses native Confluence elements, or paste-ready rich HTML plus editor steps for native macros.
 
 ## Workflow
 
-1. Ask the user for the page content, if not given. Ask for the goal: new page, restructure, or restyle.
+1. Ask the user for the page content, if not given. Ask for the goal: new page, restructure, restyle, or HTML copy-paste.
 2. Choose a structure with the [page skeleton](references/editor_patterns.md#page-skeleton).
 3. Map each part of the content to a native element. Use [editor_patterns.md](references/editor_patterns.md).
-4. Give the result in the output format below.
+4. Give the result in the output format below, or follow [Rich HTML for copy-paste](#rich-html-for-copy-paste) when the user wants paste-ready HTML.
+
+## Rich HTML for copy-paste
+
+Confluence's editor breaks raw Markdown tables and line breaks, but converts pasted rich HTML cleanly into native headings, tables, links, lists, and inline code.
+
+When the user asks to paste a page into Confluence, convert content or an edit plan to HTML, or put a Confluence page on the clipboard:
+
+1. Follow [Pasting as rich HTML](references/editor_patterns.md#pasting-as-rich-html) to write clean semantic HTML to a temporary `.html` file.
+2. Copy the HTML to the macOS clipboard as `public.html` (ask before overwriting the clipboard unless the user explicitly requested copying it).
+3. Always include the browser fallback in the reply with the exact `open <path>` command in a code block (for example: "If your browser does not accept the clipboard HTML directly, open the saved file in your browser instead: `open <path>`, then press Cmd+A, Cmd+C, and Cmd+V in Confluence.").
+4. List short editor steps for any native-only Confluence macros that HTML paste cannot create (panels, status lozenges, TOC, expand, layouts).
+
+When returning a regular edit plan, offer at the end to export the base page as rich HTML onto the clipboard.
 
 ## Output format
 
