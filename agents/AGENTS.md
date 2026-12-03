@@ -38,9 +38,9 @@ accuracy, or the amount of checking you do.
 
 ## Skills, tools, and plans
 
-- Write personal skills in the dotfiles repo, in
-  `~/projects/dotfiles/agents/skills/<name>/`, then run
-  `~/projects/dotfiles/install.sh --apply` to link them into `~/.agents/skills/`.
+- Write personal skills in the `DanielPerezJensen/agent-skills` repo
+  (`~/Projects/Personal/agent-skills/skills/<name>/`), tag a release, and
+  install or update them through APM (`apm install -g` / `apm update -g`).
   A skill created directly in `~/.agents/skills/` is not tracked.
   `~/.claude/skills/` is not a source of truth: keep skills out of it.
 - To install, update, or remove skills or MCP servers, load the `apm-packages`

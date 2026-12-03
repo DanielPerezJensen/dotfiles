@@ -6,6 +6,7 @@ targets:
   - opencode
 dependencies:
   apm:
+    - DanielPerezJensen/agent-skills#v1.0.0
     - DietrichGebert/ponytail#v5.3.3
     - git: mattpocock/skills
       ref: v1.3.2

@@ -1,19 +1,18 @@
 # dotfiles
 
-My personal OpenCode and APM setup: agent instructions, skills, agents, the
-skill packages I install with [APM](https://microsoft.github.io/apm/), my zsh
-config, and the Homebrew packages they need.
+My personal OpenCode and APM setup: agent instructions, agents, the skill
+packages I install with [APM](https://microsoft.github.io/apm/), my zsh config,
+and the Homebrew packages they need.
 
-The repo is the source of truth. `install.sh` links each path in `links.txt`,
-and each folder in `agents/skills/`, into `$HOME`. An edit in either place is a
-git diff here.
+The repo is the source of truth for machine setup. `install.sh` links each path
+in `links.txt` into `$HOME`. An edit in either place is a git diff here.
 
-## Add a skill
+## Skills
 
-1. Create `agents/skills/<name>/SKILL.md`.
-2. Run `./install.sh --skills --apply`. It links each folder in `agents/skills/` to `~/.agents/skills/<name>` without touching other dotfiles or running Homebrew/APM.
-
-Skills from other people go in [`apm/apm.yml`](apm/apm.yml), not here.
+Personal skills live in
+[`DanielPerezJensen/agent-skills`](https://github.com/DanielPerezJensen/agent-skills)
+and are installed through [`apm/apm.yml`](apm/apm.yml) alongside third-party
+skill packages.
 
 ## Install
 
@@ -40,7 +39,7 @@ On Linux and WSL:
 ## What `--apply` does
 
 1. `brew bundle` for the `Brewfile`, without `--cleanup` and without upgrades.
-2. For each line in `links.txt` and each skill folder: move an existing file to
+2. For each line in `links.txt`: move an existing file to
    `~/.dotfiles-backup/<timestamp>/`, then create the symlink.
 3. Snapshot `~/.apm`, `~/.config/opencode/skills` and
    `~/.config/opencode/commands`.
@@ -50,8 +49,7 @@ On Linux and WSL:
 
 | Command | Effect |
 |---|---|
-| `./install.sh --skills [--apply \| --check]` | Preview, apply, or check only the `~/.agents/skills/*` symlinks (skips `links.txt`, Homebrew, and APM) |
-| `./install.sh --check` | Reports links that are missing, wrong, dangling, or replaced by a normal file, and lists skills in `~/.agents/skills` that the repo does not manage |
+| `./install.sh --check` | Reports links that are missing, wrong, dangling, or replaced by a normal file |
 | `./install.sh --restore <timestamp>` | Undoes one `--apply`, including the APM step. Restore the newest first. |
 
 ## Notes
