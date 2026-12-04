@@ -6,5 +6,4 @@ opencode/cli.json                      .config/opencode/cli.json
 opencode/agent                         .config/opencode/agent
 opencode/commands/orchestrate.md       .config/opencode/commands/orchestrate.md
 opencode/docs/model-choices.md         .config/opencode/docs/model-choices.md
-apm/apm.yml                            .apm/apm.yml
 zsh/zshrc                              .zshrc

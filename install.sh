@@ -5,6 +5,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 BACKUP_ROOT="$HOME/.dotfiles-backup"
+SKILL_BUNDLE='DanielPerezJensen/agent-skills#v1.0.0'
 # APM writes here. A snapshot of these paths makes the APM step reversible.
 APM_PATHS=".apm .config/opencode/skills .config/opencode/commands"
 
@@ -64,7 +65,7 @@ plan() {
     esac
   done < <(entries)
   say ""
-  say "Then: apm install -g (shows a dry run first and asks)."
+  say "Then: apm install -g --target opencode $SKILL_BUNDLE (shows a dry run first and asks)."
   say "Nothing changed. Run '$0 --apply' to make these changes."
 }
 
@@ -104,10 +105,30 @@ apply() {
   echo "apm-snapshot" >>"$bak/manifest"
   say "Undo with: $0 --restore $stamp"
 
-  apm install -g --dry-run
-  printf 'Run apm install -g now? [y/N] '
+  # Older installs linked the machine manifest into this repository. Preserve
+  # its contents if readable; the old tracked file disappears on upgrade.
+  local manifest="$HOME/.apm/apm.yml" copy
+  if [ -L "$manifest" ]; then
+    if [ -f "$manifest" ]; then
+      copy="$(mktemp "$HOME/.apm/apm.yml.XXXXXX")"
+      cat "$manifest" >"$copy"
+      mv -f "$copy" "$manifest"
+    elif [ "$(readlink "$manifest")" = "$REPO/apm/apm.yml" ]; then
+      unlink "$manifest"
+    else
+      die "cannot read the linked APM manifest: $manifest"
+    fi
+  fi
+
+  local install_bundle=(apm install -g --target opencode "$SKILL_BUNDLE")
+  APM_HOME="$HOME/.apm" "${install_bundle[@]}" --dry-run
+  printf 'Install %s now? [y/N] ' "$SKILL_BUNDLE"
   read -r answer || answer=""
-  if [ "$answer" = y ]; then apm install -g; else say "Skipped. Run 'apm install -g' later."; fi
+  if [ "$answer" = y ]; then
+    APM_HOME="$HOME/.apm" "${install_bundle[@]}"
+  else
+    say "Skipped. Run '${install_bundle[*]}' later."
+  fi
 }
 
 check() {

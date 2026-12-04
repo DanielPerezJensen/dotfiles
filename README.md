@@ -1,18 +1,22 @@
 # dotfiles
 
-My personal OpenCode and APM setup: agent instructions, agents, the skill
-packages I install with [APM](https://microsoft.github.io/apm/), my zsh config,
-and the Homebrew packages they need.
+My personal OpenCode setup: agent instructions, agents, a zsh config, and the
+Homebrew packages they need.
 
 The repo is the source of truth for machine setup. `install.sh` links each path
 in `links.txt` into `$HOME`. An edit in either place is a git diff here.
 
 ## Skills
 
-Personal skills live in
 [`DanielPerezJensen/agent-skills`](https://github.com/DanielPerezJensen/agent-skills)
-and are installed through [`apm/apm.yml`](apm/apm.yml) alongside third-party
-skill packages.
+owns the portable skill list and its upstream version pins. `install.sh` installs
+one tagged version of that bundle for OpenCode. Update `SKILL_BUNDLE` in the
+script to adopt a new release. Keep private or machine-specific packages in
+`~/.apm/apm.yml`; dotfiles no longer links this file.
+
+For a skills-only installation, use `apm install -g --target opencode` with the
+`SKILL_BUNDLE` value from `install.sh`. This leaves your shell and OpenCode
+settings in place. Use `./install.sh --apply` only to install the full dotfiles setup.
 
 ## Install
 
@@ -43,7 +47,10 @@ On Linux and WSL:
    `~/.dotfiles-backup/<timestamp>/`, then create the symlink.
 3. Snapshot `~/.apm`, `~/.config/opencode/skills` and
    `~/.config/opencode/commands`.
-4. Show `apm install -g --dry-run` and ask before `apm install -g`.
+4. Convert a readable linked APM manifest to a local copy. If the previous
+   dotfiles link points to the removed manifest, retire the dangling link.
+5. Preview the pinned bundle installation and ask before installing it with
+   `apm install -g --target opencode`. APM preserves other direct packages in the local manifest.
 
 ## Other commands
 
@@ -54,7 +61,6 @@ On Linux and WSL:
 
 ## Notes
 
-- `apm install -g` removes skills that are no longer in `apm/apm.yml`.
 - Add MCP servers to `opencode/opencode.json`, not through APM: APM does not
   write through symlinks.
 - Secrets stay out of the repo. Use `{env:NAME}` in `opencode.json`.

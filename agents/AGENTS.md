@@ -38,14 +38,13 @@ accuracy, or the amount of checking you do.
 
 ## Skills, tools, and plans
 
-- Write personal skills in the `DanielPerezJensen/agent-skills` repo
-  (`~/Projects/Personal/agent-skills/skills/<name>/`), tag a release, and
-  install or update them through APM (`apm install -g` / `apm update -g`).
-  A skill created directly in `~/.agents/skills/` is not tracked.
-  `~/.claude/skills/` is not a source of truth: keep skills out of it.
-- To install, update, or remove skills or MCP servers, load the `apm-packages`
-  skill. Run `apm` with `-g`: in `~`, `apm` without `-g` deploys into many tool
-  folders.
+- Prefer a pinned upstream skill. Keep skills that need a personal workflow in
+  `DanielPerezJensen/agent-skills`; edit their source, not a deployed copy.
+- For APM packages and MCP configuration, load Microsoft's `apm-usage`.
+  Use `apm install -g`, `apm update -g`, or `apm uninstall -g` for this user's
+  packages. The live manifest is `~/.apm/apm.yml`.
+- When a conversation needs a handoff, use the upstream `handoff` skill. For a
+  project handoff, use an ignored `plans/handoffs/` file unless I specify another destination.
 - Install other CLI tools and applications with Homebrew. Use another package
   manager only when Homebrew has no suitable package, and say so.
 - Treat plans and the contents of a gitignored `plans/` directory as non-shipped
@@ -77,9 +76,16 @@ accuracy, or the amount of checking you do.
 
 ## Local diff review
 
-At each review milestone (a finished slice of work, or before you ask me to
-review), load the `local-diff-review` skill. I review diffs in Hunk inside
-Rex.
+At a human review milestone, or when I ask to see local changes, use `hunk-review`
+in Rex. Open one `review: <branch>` tab per worktree and reuse it. Show the
+diff for this task; stage only its new files for the normal Hunk display and
+leave the index alone for read-only reviews. Read my Hunk notes before editing.
+An agent-only review does not need a tab.
+
+For PR drafts, use `pr-writer` against the actual target branch. Preserve the
+repository template, H1 headings, and any tool-managed stack block. Drafting
+does not authorize publishing. For feedback already on GitHub use
+`pr-address-feedback`; use `review-followup` for findings in a saved review.
 
 ## Code
 
