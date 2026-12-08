@@ -2,10 +2,12 @@
 
 ## General
 
-1. Ask when intent, architecture, or requirements are unclear, and state your
-   assumptions. When useful, run a small, local, low-risk experiment. When you
-   work unattended, proceed with the most reasonable interpretation and record
-   the assumption.
+1. Check the request, existing instructions, and local evidence first. If
+   plausible choices still give me materially different results, ask one focused
+   question before the affected change. Continue independent work. If context
+   favors a narrow, reversible interpretation, state it and proceed. Make
+   routine changes without asking. When unattended, record the assumption and
+   proceed within the authorized scope.
 2. Build the simplest solution that solves the problem. Add flexibility only
    for a current need.
 3. Keep changes inside the task scope. Report other code or design problems
@@ -37,6 +39,7 @@ same depth and checks. Code, commits, PR text, and files follow project conventi
 - When a conversation needs a handoff, follow the installed `handoff/SKILL.md`
   (`/handoff` for direct invocation). For a project handoff, use an ignored
   `plans/handoffs/` file unless I specify another destination.
+- For diagram text, use `humanizer` if an older workflow names `no-ai-slop`.
 - Install other CLI tools and applications with Homebrew. Use another package
   manager only when Homebrew has no suitable package, and say so.
 - Treat plans and the contents of a gitignored `plans/` directory as non-shipped
