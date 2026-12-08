@@ -3,8 +3,10 @@
 My personal OpenCode setup: agent instructions, agents, a zsh config, and the
 Homebrew packages they need.
 
-The repo is the source of truth for machine setup. `install.sh` links each path
-in `links.txt` into `$HOME`. An edit in either place is a git diff here.
+The repo is the source of truth for machine setup. `install.sh --apply` links the
+paths in [`links.txt`](links.txt) into `$HOME`. If a tool replaces a link with a
+regular file, `./install.sh --check` reports it. Compare the live file with its
+source before relinking so you keep any local changes.
 
 ## Skills
 

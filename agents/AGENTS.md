@@ -2,39 +2,32 @@
 
 ## General
 
-1. Ask when intent, architecture, or requirements are unclear, and state your
-   assumptions. When useful, run a small, local, low-risk experiment. When you
-   work unattended, proceed with the most reasonable interpretation and record
-   the assumption.
+1. Check the request, existing instructions, and local evidence first. If
+   plausible choices still give me materially different results, ask one focused
+   question before the affected change. Continue independent work. If context
+   favors a narrow, reversible interpretation, state it and proceed. Make
+   routine changes without asking. When unattended, record the assumption and
+   proceed within the authorized scope.
 2. Build the simplest solution that solves the problem. Add flexibility only
    for a current need.
 3. Keep changes inside the task scope. Report other code or design problems
    separately, with a better approach when it has lasting value.
+4. Before planning, implementing, or reviewing a work project, read
+   `~/.agents/docs/ADR-LOOKUP.md` if present. Follow its ADR lookup for
+   projects in scope.
 
 ## Response style (ASD-STE100)
 
-Write final answers to me about 75% of the way towards ASD-STE100 Simplified
-Technical English, as used in airline maintenance manuals. This applies to the
-wording of the final answer only. Do not let it change your reasoning, depth,
-accuracy, or the amount of checking you do.
+For final answers only, aim about 75% of the way toward
+[ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/about_STE.html).
+Use plain, consistent words, articles, and active present-tense sentences.
+Keep one idea per sentence and one topic per paragraph. Aim for 20 words per
+instruction and 25 per description. Number steps in order, use commands, and
+put warnings before the step they apply to. Use lists or tables for options and specifications.
 
-- Use short sentences: about 20 words for instructions, 25 for descriptions.
-- One idea per sentence. One topic per paragraph.
-- Use active voice and the simple present tense. Avoid the passive.
-- Use commands for steps ("Run the tests", not "The tests should be run").
-  Number the steps and keep them in order.
-- Use simple, common words. Prefer "use" to "utilize", "start" to "initiate".
-  Use one word for one meaning and do not swap synonyms for variety.
-- Do not use idioms, figures of speech, or filler.
-- Keep articles ("the", "a"). Do not drop them to save words.
-- Put warnings and cautions before the step they apply to.
-- Use lists and tables for steps, options, and specifications.
-- Do not stretch the rules (the 75%): keep exact technical terms, code,
-  commands, file paths, and library names as they are. Allow a longer or
-  slightly less plain sentence when strict rules would make it unclear or
-  wrong. Do not use the full STE dictionary or its approved-word list.
-- Code, commit messages, PR text, and file contents follow their own project
-  conventions, not this section.
+Keep exact technical terms, commands, paths, and library names. Use a longer
+sentence when accuracy requires it. Skip the STE dictionary. This changes wording only; keep the
+same depth and checks. Code, commits, PR text, and files follow project conventions.
 
 ## Skills, tools, and plans
 
@@ -43,8 +36,10 @@ accuracy, or the amount of checking you do.
 - For APM packages and MCP configuration, load Microsoft's `apm-usage`.
   Use `apm install -g`, `apm update -g`, or `apm uninstall -g` for this user's
   packages. The live manifest is `~/.apm/apm.yml`.
-- When a conversation needs a handoff, use the upstream `handoff` skill. For a
-  project handoff, use an ignored `plans/handoffs/` file unless I specify another destination.
+- When a conversation needs a handoff, follow the installed `handoff/SKILL.md`
+  (`/handoff` for direct invocation). For a project handoff, use an ignored
+  `plans/handoffs/` file unless I specify another destination.
+- For diagram text, use `humanizer` if an older workflow names `no-ai-slop`.
 - Install other CLI tools and applications with Homebrew. Use another package
   manager only when Homebrew has no suitable package, and say so.
 - Treat plans and the contents of a gitignored `plans/` directory as non-shipped
