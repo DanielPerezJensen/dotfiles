@@ -160,16 +160,16 @@
   ],
   "agent": {
     "build": {
-      "model": "github-copilot/gemini-4-neon",
+      "model": "github-copilot/gpt-6.3-astra",
       "variant": "medium"
     },
     "general": {
-      "model": "github-copilot/gemini-4-neon",
+      "model": "github-copilot/gpt-6.2-sol",
       "variant": "medium"
     },
     "explore": {
       "model": "github-copilot/gemini-4-hydrogen",
-      "variant": "low",
+      "variant": "medium",
       "permission": {
         "edit": "deny"
       }
