@@ -1,0 +1,6 @@
+# Path in the installed agent-skills bundle   Path under $HOME
+opencode/instructions/AGENTS.md              .agents/AGENTS.md
+opencode/AGENTS.md                           .config/opencode/AGENTS.md
+opencode/agent                               .config/opencode/agent
+opencode/commands/orchestrate.md             .config/opencode/commands/orchestrate.md
+opencode/docs/model-choices.md               .config/opencode/docs/model-choices.md
