@@ -5,9 +5,11 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 BACKUP_ROOT="$HOME/.dotfiles-backup"
-SKILL_BUNDLE='DanielPerezJensen/agent-skills#v2'
+SKILL_BUNDLE='DanielPerezJensen/agent-skills#v3.1.0'
+BUNDLE="$HOME/.apm/apm_modules/${SKILL_BUNDLE%#*}"
 # APM writes here. A snapshot of these paths makes the APM step reversible.
-APM_PATHS=".apm .config/opencode/skills .config/opencode/commands"
+LEGACY_APM_PATHS=".apm .config/opencode/skills .config/opencode/commands"
+APM_PATHS="$LEGACY_APM_PATHS .agents/skills"
 
 say() { printf '%s\n' "$*"; }
 die() {
@@ -15,15 +17,14 @@ die() {
   exit 1
 }
 
-# links.txt lines: <path in repo> <path under $HOME>.
 entries() {
-  grep -vE '^[[:space:]]*(#|$)' "$REPO/links.txt"
+  grep -vE '^[[:space:]]*(#|$)' "$REPO/$1"
 }
 
 # Prints: ok | missing | file | other-link
 state() {
   if [ -L "$2" ]; then
-    if [ "$(readlink "$2")" = "$1" ]; then echo ok; else echo other-link; fi
+    if [ "$(readlink "$2")" = "$1" ] && [ -e "$2" ]; then echo ok; else echo other-link; fi
   elif [ -e "$2" ]; then
     echo file
   else
@@ -38,11 +39,15 @@ preflight() {
   esac
   [ "$(id -u)" != 0 ] || die "do not run as root"
   command -v brew >/dev/null || die "install Homebrew first (https://brew.sh) and put brew on PATH"
+  validate_links "$REPO" links.txt
+}
+
+validate_links() {
   local src dst
   while read -r src dst; do
-    [ -e "$REPO/$src" ] || die "links.txt: $src does not exist in the repo"
-    case "$dst" in /* | *..*) die "links.txt: $dst must be a plain path under \$HOME" ;; esac
-  done < <(entries)
+    [ -e "$1/$src" ] || die "$2: missing $1/$src"
+    case "$dst" in /* | *..*) die "$2: $dst must be a plain path under \$HOME" ;; esac
+  done < <(entries "$2")
 }
 
 plan() {
@@ -63,23 +68,18 @@ plan() {
         fi
         ;;
     esac
-  done < <(entries)
+  done < <(entries links.txt)
   say ""
   say "Then: apm install -g --target opencode $SKILL_BUNDLE (shows a dry run first and asks)."
+  say "If accepted, link the workflow from the installed package:"
+  entries workflow-links.txt
   say "Nothing changed. Run '$0 --apply' to make these changes."
 }
 
-apply() {
-  brew bundle install --file="$REPO/Brewfile" --no-upgrade
-
-  local stamp bak src dst s d answer
-  stamp="$(date +%Y%m%d-%H%M%S)"
-  bak="$BACKUP_ROOT/$stamp"
-  mkdir -p "$bak"
-  : >"$bak/manifest"
-
+link_files() {
+  local src dst s d bak="$3"
   while read -r src dst; do
-    s="$REPO/$src"
+    s="$1/$src"
     d="$HOME/$dst"
     case "$(state "$s" "$d")" in
       ok) continue ;;
@@ -93,7 +93,19 @@ apply() {
     ln -s "$s" "$d"
     echo "link $dst" >>"$bak/manifest"
     say "  linked ~/$dst"
-  done < <(entries)
+  done < <(entries "$2")
+}
+
+apply() {
+  brew bundle install --file="$REPO/Brewfile" --no-upgrade
+
+  local stamp bak answer
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  bak="$BACKUP_ROOT/$stamp"
+  mkdir -p "$BACKUP_ROOT"
+  mkdir "$bak"
+  : >"$bak/manifest"
+  link_files "$REPO" links.txt "$bak"
 
   local p
   for p in $APM_PATHS; do
@@ -103,6 +115,7 @@ apply() {
     fi
   done
   echo "apm-snapshot" >>"$bak/manifest"
+  echo "shared-skills-snapshot" >>"$bak/manifest"
   say "Undo with: $0 --restore $stamp"
 
   # Older installs linked the machine manifest into this repository. Preserve
@@ -126,23 +139,30 @@ apply() {
   read -r answer || answer=""
   if [ "$answer" = y ]; then
     APM_HOME="$HOME/.apm" "${install_bundle[@]}"
+    validate_links "$BUNDLE" workflow-links.txt
+    link_files "$BUNDLE" workflow-links.txt "$bak"
   else
-    say "Skipped. Run '${install_bundle[*]}' later."
+    say "Skipped the skills and workflow links. Run '$0 --apply' again to install them."
   fi
 }
 
-check() {
-  local bad=0 src dst st
+check_links() {
+  local src dst st
   while read -r src dst; do
-    st="$(state "$REPO/$src" "$HOME/$dst")"
+    st="$(state "$1/$src" "$HOME/$dst")"
     [ "$st" = ok ] && continue
     bad=1
     say "  $st  ~/$dst"
     if [ "$st" = file ]; then
-      say "      A tool replaced the link. Compare first: diff -ru $REPO/$src ~/$dst"
+      say "      Compare first: diff -ru $1/$src ~/$dst"
     fi
-  done < <(entries)
+  done < <(entries "$2")
+}
 
+check() {
+  local bad=0
+  check_links "$REPO" links.txt
+  check_links "$BUNDLE" workflow-links.txt
   if [ "$bad" = 0 ]; then say "All links OK."; else exit 1; fi
 }
 
@@ -152,9 +172,11 @@ restore() {
   [ -f "$bak/manifest" ] || die "no backup record in $bak"
 
   # Put the APM folders back as they were. The current ones move to apm-after/.
-  local p
+  local p paths
   if grep -qx apm-snapshot "$bak/manifest"; then
-    for p in $APM_PATHS; do
+    paths="$LEGACY_APM_PATHS"
+    if grep -qx shared-skills-snapshot "$bak/manifest"; then paths="$APM_PATHS"; fi
+    for p in $paths; do
       if [ -e "$HOME/$p" ]; then
         mkdir -p "$(dirname "$bak/apm-after/$p")"
         mv "$HOME/$p" "$bak/apm-after/$p"
@@ -166,11 +188,11 @@ restore() {
     say "  restored APM folders (the replaced ones are in $bak/apm-after)"
   fi
 
-  # Remove only links that still point into this repo.
+  # Remove only links this install created.
   while read -r dst; do
     d="$HOME/$dst"
     case "$(readlink "$d" 2>/dev/null || true)" in
-      "$REPO"/*) rm "$d" && say "  removed link ~/$dst" ;;
+      "$REPO"/*|"$BUNDLE"/*) rm "$d" && say "  removed link ~/$dst" ;;
     esac
   done < <(sed -n 's/^link //p' "$bak/manifest")
 
