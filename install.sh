@@ -5,7 +5,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 BACKUP_ROOT="$HOME/.dotfiles-backup"
-SKILL_BUNDLE='DanielPerezJensen/agent-skills#v3.2.1'
+SKILL_BUNDLE='DanielPerezJensen/agent-skills#v3.2.2'
 BUNDLE="$HOME/.apm/apm_modules/${SKILL_BUNDLE%#*}"
 # APM writes here. A snapshot of these paths makes the APM step reversible.
 LEGACY_APM_PATHS=".apm .config/opencode/skills .config/opencode/commands"
