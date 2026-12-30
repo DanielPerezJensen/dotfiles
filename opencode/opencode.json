@@ -8,7 +8,8 @@
     "subagent_depth": 2
   },
   "instructions": [
-    "~/.agents/AGENTS.md"
+    "~/.agents/AGENTS.md",
+    "AGENTS.local.md"
   ],
   "mcp": {
     "idea": {
@@ -29,6 +30,10 @@
       "**/*credentials*": "deny",
       "**/*secret*": "deny",
       "**/*token*": "deny",
+      "*.kt": "allow",
+      "**/*.kt": "allow",
+      "*.py": "allow",
+      "**/*.py": "allow",
       "~/.ssh/**": "deny",
       "~/.aws/**": "deny",
       "~/.azure/**": "deny",
@@ -51,6 +56,10 @@
       "**/*.jks": "deny",
       "**/*.keystore": "deny",
       "**/*token*": "deny",
+      "*.kt": "allow",
+      "**/*.kt": "allow",
+      "*.py": "allow",
+      "**/*.py": "allow",
       "~/.ssh/**": "deny",
       "~/.aws/**": "deny",
       "~/.azure/**": "deny",
@@ -74,6 +83,10 @@
       "**/*.jks": "deny",
       "**/*.keystore": "deny",
       "**/*token*": "deny",
+      "*.kt": "allow",
+      "**/*.kt": "allow",
+      "*.py": "allow",
+      "**/*.py": "allow",
       "~/.ssh/**": "deny",
       "~/.aws/**": "deny",
       "~/.azure/**": "deny",
@@ -156,7 +169,8 @@
     }
   },
   "plugin": [
-    "@plannotator/opencode@latest"
+    "@plannotator/opencode@latest",
+    "@tim_hilde/opencode-insights"
   ],
   "agent": {
     "build": {
