@@ -70,6 +70,9 @@ files during an update. Removing the bundle breaks the links.
 
 - Add MCP servers to `opencode/opencode.json`, not through APM: APM does not
   write through symlinks.
+- Put private and machine-specific OpenCode settings, such as MCP servers and
+  extra `instructions`, in `~/.config/opencode/opencode.jsonc`. OpenCode merges
+  it with `opencode.json`, and it is not in this repo.
 - Secrets stay out of the repo. Use `{env:NAME}` in `opencode.json`.
 - Put machine-specific or private shell settings (extra `PATH` entries, tokens
   read from the keychain) in `~/.zshrc.local`. `zsh/zshrc` sources it, and it
